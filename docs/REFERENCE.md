@@ -1,0 +1,90 @@
+# Complete ITU-T T.30, SIP and T.38 Fax Reference
+
+Generated deterministically from `data/*.json` via `node scripts/generate-reference.mjs`.
+
+## 1. ITU-T T.30 Fax Protocol Signals (25 Signals)
+
+| Code | Name | Phase | Direction | Standard | Summary | Troubleshooting |
+|---|---|---|---|---|---|---|
+| `CNG` | Calling Tone | A | sender_to_receiver | ITU-T T.30 | 1100 Hz intermittent tone (0.5 s on, 3.0 s off) announcing an incoming fax call. | If a remote fax machine never answers with CED, verify the dialed number is an active fax line and confirm VoIP codecs are not distorting 1100 Hz tones. |
+| `CED` | Called Station Identification | A | receiver_to_sender | ITU-T T.30 | 2100 Hz answer tone transmitted by the receiving fax station to disable network echo suppressors and begin T.30 negotiation. | Absence of CED typically means a voice line, voicemail greeting or IVR answered instead of a fax device. |
+| `NSF` | Non-Standard Facilities | B | receiver_to_sender | ITU-T T.30 | Optional vendor-specific frame advertising proprietary manufacturer features. | Safe to ignore in standard interoperability; disable proprietary vendor modes if two different machine brands fail to negotiate. |
+| `CSI` | Called Subscriber Identification | B | receiver_to_sender | ITU-T T.30 | Up to 20-character station identifier (usually the receiver's fax number) sent before DIS. | Compare CSI against the intended destination to catch misdialed numbers or unexpected call forwarding. |
+| `DIS` | Digital Identification Signal | B | receiver_to_sender | ITU-T T.30 | Advertises the receiver's supported bit rates, resolutions, compression (MH/MR/MMR), page width and ECM capability. | If repeated DIS frames arrive without a DCS response, check for one-way audio, SIP ALG corruption or packet loss on the uplink. |
+| `TSI` | Transmitting Subscriber Identification | B | sender_to_receiver | ITU-T T.30 | Up to 20-character station identifier configured on the sending fax station. | Some automated loopback test lines read TSI or Caller ID to return confirmation sheets; configure a valid 10-digit number. |
+| `DCS` | Digital Command Signal | B | sender_to_receiver | ITU-T T.30 | Selects the concrete modulation, speed, resolution, compression and ECM mode the sender will use for the call. | Ensure selected parameters are a valid subset of the receiver's DIS flags. |
+| `TCF` | Training Check Field | B | sender_to_receiver | ITU-T T.30 | 1.5 seconds of zeros sent at the proposed high-speed modulation to test whether the telephone line supports that bit rate. | Repeated TCF failures indicate line noise, jitter or packet loss; step down maximum baud rate to 9600 bps and enable T.38 if on VoIP. |
+| `CFR` | Confirmation to Receive | B | receiver_to_sender | ITU-T T.30 | Confirms that TCF passed cleanly and the receiver is ready to accept Phase C page image data. | Healthy milestone; failures after CFR happen during page data transfer rather than initial handshake. |
+| `FTT` | Failure to Train | B | receiver_to_sender | ITU-T T.30 | Rejects the TCF training burst because bit errors exceeded threshold; instructs the sender to fall back to a lower speed. | Lower max transmit speed to 14400 or 9600 bps, turn off voice-compression codecs (use G.711u/a or T.38) and check for SIP jitter. |
+| `MPS` | Multipage Signal | D | sender_to_receiver | ITU-T T.30 | Marks the end of a page when another page follows using the same DCS transmission settings. | If no MCF returns after MPS, the call may have dropped mid-page or the receiver ran out of paper or memory. |
+| `EOM` | End of Message | D | sender_to_receiver | ITU-T T.30 | Marks the end of a page and signals that the next page requires returning to Phase B to renegotiate parameters (such as resolution). | Check that the receiver properly transmits a fresh DIS after sending MCF. |
+| `EOP` | End of Procedure | D | sender_to_receiver | ITU-T T.30 | Marks the end of the final page of the fax transmission. | A fax is only confirmed delivered once the receiver replies to EOP with MCF. |
+| `MCF` | Message Confirmation | D | receiver_to_sender | ITU-T T.30 | Positive acknowledgment confirming the preceding page was received cleanly. | Authoritative confirmation of page delivery in ITU-T T.30. |
+| `RTP` | Retrain Positive | D | receiver_to_sender | ITU-T T.30 | Accepts the current page but requests fresh line retraining (Phase B) before sending the next page. | Indicates borderline line quality; consider lowering baud rate for multi-page jobs. |
+| `RTN` | Retrain Negative | D | receiver_to_sender | ITU-T T.30 | Rejects the preceding non-ECM page due to excessive scan-line corruption and requests retraining. | Enable Error Correction Mode (ECM) and reduce speed to 9600 bps to avoid corrupted pages. |
+| `PPR` | Partial Page Request | D | receiver_to_sender | ITU-T T.30 Annex A (ECM) | ECM bitmap listing specific corrupted frames (256-byte default ECM frames; 64-byte optional) that the sender must retransmit. | Occasional PPRs are normal on VoIP lines; excessive PPR loops indicate packet loss, high jitter or a mismatched T.38 redundancy setting. |
+| `CTC` | Continue to Correct | D | sender_to_receiver | ITU-T T.30 Annex A (ECM) | Sent after four PPR responses to request stepping down modem speed while continuing ECM frame recovery. | Receiver should respond with CTR; frequent CTC frames point to unstable VoIP routing. |
+| `CTR` | Response for Continue to Correct | D | receiver_to_sender | ITU-T T.30 Annex A (ECM) | Accepts a sender's CTC speed-down request during ECM recovery. | Normal ECM fallback acknowledgment. |
+| `RNR` | Receive Not Ready | D | receiver_to_sender | ITU-T T.30 Annex A (ECM) | Flow-control signal indicating the receiver is still printing or buffering the previous ECM block. | Sender polls with RR until the receiver replies with MCF; prolonged RNR usually means a jammed printer or full memory buffer. |
+| `RR` | Receive Ready | D | sender_to_receiver | ITU-T T.30 Annex A (ECM) | Flow-control poll sent after RNR asking whether the receiver is ready to confirm the page. | If T5 timer expires during RR/RNR polling, the receiving machine likely ran out of paper or memory. |
+| `CRP` | Command Repeat | B/D | bidirectional | ITU-T T.30 | Indicates the previous HDLC control frame failed CRC check and must be resent. | Frequent CRP frames point to audio clipping, packet loss or echo cancellation interfering with V.21 signaling. |
+| `PIN` | Procedure Interrupt Negative | D | receiver_to_sender | ITU-T T.30 | Rejects the page and requests operator voice intervention. | Verify the remote fax machine is not out of paper, jammed or awaiting manual attention. |
+| `PIP` | Procedure Interrupt Positive | D | receiver_to_sender | ITU-T T.30 | Accepts the page while requesting operator voice intervention before continuing. | Rare on modern automated fax servers; generally safe to treat the page as received. |
+| `DCN` | Disconnect | E | bidirectional | ITU-T T.30 | Clean call teardown command terminating the T.30 session. | Normal after EOP + MCF. An unexpected DCN mid-session means the remote side aborted due to timeout, incompatible settings or out-of-paper state. |
+
+## 2. SIP and T.30 Fax Transmission Errors (18 Codes)
+
+| Code | Protocol | Category | Retryable | Title | Summary | Recommended Fix |
+|---|---|---|---|---|---|---|
+| `SIP_403` | SIP | call_setup | No | Forbidden | The carrier or remote gateway refused the call (often Caller ID verification, STIR/SHAKEN policy or trunk permissions). | Verify your outbound Caller ID is owned and authorized on your SIP trunk and check destination dialing permissions. |
+| `SIP_404` | SIP | call_setup | No | Not Found | The dialed fax number does not exist or is disconnected. | Confirm the 10-digit area code and number with the recipient before retrying. |
+| `SIP_408` | SIP | call_setup | Yes | Request Timeout | No answer or no SIP response arrived before the ring timeout expired. | Retry later; verify the remote fax machine is powered on and set to auto-answer. |
+| `SIP_480` | SIP | call_setup | Yes | Temporarily Unavailable | The remote fax line or carrier route is temporarily unreachable. | Retry after a short wait; if persistent, ask the recipient to check their phone line or fax-to-email gateway. |
+| `SIP_484` | SIP | call_setup | No | Address Incomplete | The dialed number was missing digits or an outbound dialing prefix. | Check whether the office PBX requires a leading 1 or outside-line prefix (such as 9) and dial the full 10-digit number. |
+| `SIP_486` | SIP | call_setup | Yes | Busy Here | The recipient's fax line is already handling another call. | Wait a few minutes and retry; high-volume hospital and payer fax lines frequently return 486 during peak business hours. |
+| `SIP_488` | SIP | media_negotiation | Yes | Not Acceptable Here (T.38 Re-INVITE Refused) | A SIP peer rejected the SDP media offer, most commonly when switching from G.711 audio to T.38 fax relay. | Confirm T.38 support across ATA, PBX and carrier trunk, disable SIP ALG on the router or fall back to G.711u/a passthrough at 9600 bps. |
+| `SIP_500` | SIP | network | Yes | Server Internal Error | An upstream SIP gateway or media proxy encountered a transient server fault. | Retry the fax; if 500 occurs immediately on T.38 re-INVITE, test with G.711 passthrough. |
+| `SIP_503` | SIP | network | Yes | Service Unavailable | Carrier trunk capacity or upstream routing is temporarily congested. | Retry after a brief pause; check trunk channel limits if multiple faxes fail at once. |
+| `SIP_600` | SIP | call_setup | Yes | Busy Everywhere | All lines in the recipient's hunt group are currently occupied. | Retry after several minutes. |
+| `SIP_603` | SIP | call_setup | No | Decline | The destination actively rejected the call (often anonymous-caller blocking or spam filtering). | Ensure outbound Caller ID is not blocked and verify the destination accepts toll-free or VoIP calls. |
+| `T30_NO_FAX_ANSWER` | T.30 | handshake | No | No Fax Machine Detected (T1 Timeout) | The call connected, but no CED answer tone or DIS frame arrived within the T1 window (35 seconds). | Dial the number from a regular phone to confirm you hear a fax tone rather than a human voice, voicemail or automated phone tree. |
+| `T30_TRAINING_FAILED` | T.30 | handshake | Yes | Line Training Failed (Repeated FTT) | The receiving fax station rejected TCF training even after stepping down modulation speeds. | Lower maximum baud rate to 9600 bps, disable voice compression codecs (G.729/Opus), turn off silence suppression and prefer T.38 over VoIP. |
+| `T30_NO_PAGE_CONFIRMATION` | T.30 | page_transfer | Yes | No Response After End of Page (MPS/EOP Timeout) | Page image data finished sending, but no MCF, RTN or PPR response returned within the T2/T4 timeout. | Check whether the call dropped mid-transmission or the remote machine stalled while printing; retry with ECM enabled. |
+| `T30_UNEXPECTED_DCN` | T.30 | protocol | Yes | Unexpected Disconnect (DCN) | The remote fax station sent DCN before completing the document. | Often caused by remote paper-out, memory-full, page-count caps or incompatible fine/superfine resolution; retry at standard or fine resolution. |
+| `T30_ECM_EXHAUSTED` | T.30 | page_transfer | Yes | Excessive ECM Frame Retries (PPR Loop) | Too many ECM frames (256-byte default ECM frames) required retransmission due to packet loss or line noise. | Inspect WAN jitter and packet loss, disable router SIP ALG, set ATA jitter buffer to fixed/minimal for G.711 or switch to T.38 with redundancy. |
+| `T30_INCOMPATIBLE_CAPABILITIES` | T.30 | handshake | No | Incompatible Fax Capabilities | Sender and receiver could not agree on a common resolution, page width or compression format from DIS. | Send standard Letter-width monochrome (1-bit) pages using standard (204x98 dpi) or fine (204x196 dpi) resolution. |
+| `T30_CARRIER_LOST` | T.30 | network | Yes | Carrier Lost Mid-Transmission | The audio or T.38 media stream dropped before the final EOP/MCF exchange. | Check call-waiting beeps on analog lines, VoIP NAT keepalives and carrier call-duration timers on long multi-page faxes. |
+
+## 3. ITU-T T.30 Protocol Timers (T0 through T5)
+
+| Timer | Name | Phase | Duration | Summary | Troubleshooting |
+|---|---|---|---|---|---|
+| `T0` | Automatic Calling Timeout | A | 60 +/- 5 s | Maximum time an automatic calling fax station waits after dialing for the remote line to answer and begin fax signaling. | Verify the remote number answers within standard ring limits and is not routing into an endless ring-no-answer or carrier dead route. |
+| `T1` | Initial Identification Timeout | B | 35 +/- 5 s | Maximum time spent waiting to receive valid initial T.30 identification (DIS from receiver or DCS from sender) after call connection. | T1 expiration usually means a human voice, voicemail greeting or IVR answered instead of a fax machine, or one-way VoIP audio blocked V.21 frames. |
+| `T2` | Command / Post-Message Timeout | B/D | 6 +/- 1 s | Maximum time a receiver waits for the next expected command (such as DCS after DIS, or MPS/EOP after Phase C page data). | T2 expiry indicates mid-call carrier loss, severe VoIP packet loss or a stalled sender failing to transmit post-page signals. |
+| `T3` | Local Operator Intervention Timeout | B/D | 10 +/- 5 s | Time allowed for manual local operator intervention after a procedure interrupt (PIN/PIP) or local machine alert. | Check the physical fax machine console for paper jams, empty trays or pending manual prompts. |
+| `T4` | Command Repeat Interval | B/D | 3.0 +/- 0.45 s | Wait interval before a station retransmits an unacknowledged HDLC command (up to 3 total attempts before disconnecting with DCN). | Three consecutive T4 timeouts indicate high jitter, echo suppression clipping V.21 frames or asymmetric NAT/firewall dropping RTP/UDPTL packets. |
+| `T5` | ECM Receive Not Ready Timeout | D | 60 +/- 5 s | Maximum time the sender polls with RR while the receiving fax station continues replying with RNR (Receive Not Ready). | T5 expiry almost always means the receiving fax machine ran out of paper, filled its page memory buffer or stalled while printing. |
+
+## 4. ITU-T T.38 Annex D SDP Attributes
+
+| Attribute | Recommended Default | Allowed Values | Summary | Common Interop Pitfall |
+|---|---|---|---|---|
+| `T38FaxVersion` | `0` | 0, 1, 2, 3 | Negotiates the T.38 protocol version. Version 0 covers Group 3 up to 14,400 bps (V.17); Version 3 adds V.34 Super G3. | Advertising Version 3 to gateways that only implement Version 0 can trigger SIP 488 or broken T.38 re-INVITEs; Version 0 is the safest baseline. |
+| `T38MaxBitRate` | `14400 (or 9600 on lossy links)` | 2400, 4800, 7200, 9600, 12000, 14400, 33600 | Caps the maximum fax modem bit rate negotiated inside the T.38 session. | Leaving bit rate uncapped or at 33600 over WAN links with jitter often causes repeated FTT or PPR loops; capping to 14400 or 9600 stabilizes delivery. |
+| `T38FaxRateManagement` | `transferredTCF` | transferredTCF, localTCF | Specifies whether the T.30 TCF training burst is passed across the IP link (transferredTCF, required for UDP/UDPTL) or generated locally (localTCF, TCP only). | Offering localTCF on a UDP/UDPTL trunk causes immediate SIP 488 rejection or failed training on most SIP carriers. |
+| `T38FaxUdpEC` | `t38UDPRedundancy` | t38UDPRedundancy, t38UDPFEC | Selects the UDP transport error-recovery method: packet redundancy (t38UDPRedundancy) or forward error correction (t38UDPFEC). | Many older ATAs and carriers mishandle t38UDPFEC; t38UDPRedundancy (typically depth 1 to 3) has the broadest interoperability. |
+| `T38FaxMaxDatagram` | `400` | 72-1400 bytes (commonly 176-400) | Maximum UDPTL datagram size (in bytes) the endpoint is prepared to receive, including redundancy fields. | Advertising a very small value (such as 72 bytes) can prevent 256-byte ECM frames from fitting inside a single UDPTL packet, causing endless PPR retries. |
+| `T38FaxMaxBuffer` | `400` | 200-4000 bytes (commonly 200-400) | Maximum receive buffer size (in bytes) allocated for incoming T.38 IFP data packets. | Undersized buffers can drop bursts of high-speed V.17 image packets on congested links. |
+| `T38FaxFillBitRemoval` | `omitted (disabled)` | omitted (false), present (true); legacy endpoints also send :0 or :1 | Valueless boolean SDP flag allowing gateways to strip T.4/T.6 fill bits before IP transmission and regenerate them at the receiver. | Under ITU-T T.38 Annex D this is a valueless flag (omit for false, include without :0/:1 for true). Keep omitted unless both peers support it; sending :0 or :1 can confuse strict SDP parsers. |
+| `T38FaxTranscodingMMR` | `omitted (disabled)` | omitted (false), present (true); legacy endpoints also send :0 or :1 | Valueless boolean SDP flag indicating an intermediate gateway may transcode MMR (2D) compressed pages. | Under ITU-T T.38 Annex D this is a valueless flag (omit for false). Keep omitted to preserve end-to-end MMR/ECM fidelity and avoid parser rejections caused by non-standard :0/:1 values. |
+
+## 5. Group 3 and Super G3 Fax Modulations
+
+| Standard | Role | Bit Rates (bps) | Notes |
+|---|---|---|---|
+| `V.21` | control_signaling | 300 | Channel 2 FSK signaling used for standard Group 3 T.30 Phase B, D and E handshake frames (DIS, DCS, MCF, PPR, DCN). |
+| `V.27ter` | page_image | 2400, 4800 | Lowest-speed Group 3 fallback modulation; highly resilient on noisy analog lines. |
+| `V.29` | page_image | 7200, 9600 | Widely recommended maximum rate (9600 bps) for legacy VoIP G.711 passthrough and ATAs on variable networks. |
+| `V.17` | page_image | 7200, 9600, 12000, 14400 | Standard Group 3 high-speed modulation (up to 14,400 bps); works reliably over T.38 and clean PSTN trunks. |
+| `V.34` | page_image_and_control | 2400, 4800, 7200, 9600, 12000, 14400, 16800, 19200, 21600, 24000, 26400, 28800, 31200, 33600 | Super G3 modulation (up to 33,600 bps) with mandatory ECM; sensitive to VoIP jitter unless native T.38 V.34 is supported end-to-end. |

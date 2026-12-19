@@ -1,0 +1,66 @@
+[
+  {
+    "attribute": "T38FaxVersion",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "0",
+    "allowedValues": ["0", "1", "2", "3"],
+    "summary": "Negotiates the T.38 protocol version. Version 0 covers Group 3 up to 14,400 bps (V.17); Version 3 adds V.34 Super G3.",
+    "pitfall": "Advertising Version 3 to gateways that only implement Version 0 can trigger SIP 488 or broken T.38 re-INVITEs; Version 0 is the safest baseline."
+  },
+  {
+    "attribute": "T38MaxBitRate",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "14400 (or 9600 on lossy links)",
+    "allowedValues": ["2400", "4800", "7200", "9600", "12000", "14400", "33600"],
+    "summary": "Caps the maximum fax modem bit rate negotiated inside the T.38 session.",
+    "pitfall": "Leaving bit rate uncapped or at 33600 over WAN links with jitter often causes repeated FTT or PPR loops; capping to 14400 or 9600 stabilizes delivery."
+  },
+  {
+    "attribute": "T38FaxRateManagement",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "transferredTCF",
+    "allowedValues": ["transferredTCF", "localTCF"],
+    "summary": "Specifies whether the T.30 TCF training burst is passed across the IP link (transferredTCF, required for UDP/UDPTL) or generated locally (localTCF, TCP only).",
+    "pitfall": "Offering localTCF on a UDP/UDPTL trunk causes immediate SIP 488 rejection or failed training on most SIP carriers."
+  },
+  {
+    "attribute": "T38FaxUdpEC",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "t38UDPRedundancy",
+    "allowedValues": ["t38UDPRedundancy", "t38UDPFEC"],
+    "summary": "Selects the UDP transport error-recovery method: packet redundancy (t38UDPRedundancy) or forward error correction (t38UDPFEC).",
+    "pitfall": "Many older ATAs and carriers mishandle t38UDPFEC; t38UDPRedundancy (typically depth 1 to 3) has the broadest interoperability."
+  },
+  {
+    "attribute": "T38FaxMaxDatagram",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "400",
+    "allowedValues": ["72-1400 bytes (commonly 176-400)"],
+    "summary": "Maximum UDPTL datagram size (in bytes) the endpoint is prepared to receive, including redundancy fields.",
+    "pitfall": "Advertising a very small value (such as 72 bytes) can prevent 256-byte ECM frames from fitting inside a single UDPTL packet, causing endless PPR retries."
+  },
+  {
+    "attribute": "T38FaxMaxBuffer",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "400",
+    "allowedValues": ["200-4000 bytes (commonly 200-400)"],
+    "summary": "Maximum receive buffer size (in bytes) allocated for incoming T.38 IFP data packets.",
+    "pitfall": "Undersized buffers can drop bursts of high-speed V.17 image packets on congested links."
+  },
+  {
+    "attribute": "T38FaxFillBitRemoval",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "omitted (disabled)",
+    "allowedValues": ["omitted (false)", "present (true); legacy endpoints also send :0 or :1"],
+    "summary": "Valueless boolean SDP flag allowing gateways to strip T.4/T.6 fill bits before IP transmission and regenerate them at the receiver.",
+    "pitfall": "Under ITU-T T.38 Annex D this is a valueless flag (omit for false, include without :0/:1 for true). Keep omitted unless both peers support it; sending :0 or :1 can confuse strict SDP parsers."
+  },
+  {
+    "attribute": "T38FaxTranscodingMMR",
+    "standard": "ITU-T T.38 Annex D",
+    "recommendedDefault": "omitted (disabled)",
+    "allowedValues": ["omitted (false)", "present (true); legacy endpoints also send :0 or :1"],
+    "summary": "Valueless boolean SDP flag indicating an intermediate gateway may transcode MMR (2D) compressed pages.",
+    "pitfall": "Under ITU-T T.38 Annex D this is a valueless flag (omit for false). Keep omitted to preserve end-to-end MMR/ECM fidelity and avoid parser rejections caused by non-standard :0/:1 values."
+  }
+]

@@ -17,6 +17,11 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm test
+      - name: Verify reference docs are up to date
+        if: matrix.node-version == 22
+        run: |
+          node scripts/generate-reference.mjs
+          git diff --exit-code docs/REFERENCE.md
 
   python:
     runs-on: ubuntu-latest

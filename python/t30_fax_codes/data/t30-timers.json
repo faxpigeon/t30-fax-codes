@@ -1,0 +1,56 @@
+[
+  {
+    "code": "T0",
+    "name": "Automatic Calling Timeout",
+    "phase": "A",
+    "durationSeconds": "60 +/- 5 s",
+    "standard": "ITU-T T.30",
+    "summary": "Maximum time an automatic calling fax station waits after dialing for the remote line to answer and begin fax signaling.",
+    "troubleshooting": "Verify the remote number answers within standard ring limits and is not routing into an endless ring-no-answer or carrier dead route."
+  },
+  {
+    "code": "T1",
+    "name": "Initial Identification Timeout",
+    "phase": "B",
+    "durationSeconds": "35 +/- 5 s",
+    "standard": "ITU-T T.30",
+    "summary": "Maximum time spent waiting to receive valid initial T.30 identification (DIS from receiver or DCS from sender) after call connection.",
+    "troubleshooting": "T1 expiration usually means a human voice, voicemail greeting or IVR answered instead of a fax machine, or one-way VoIP audio blocked V.21 frames."
+  },
+  {
+    "code": "T2",
+    "name": "Command / Post-Message Timeout",
+    "phase": "B/D",
+    "durationSeconds": "6 +/- 1 s",
+    "standard": "ITU-T T.30",
+    "summary": "Maximum time a receiver waits for the next expected command (such as DCS after DIS, or MPS/EOP after Phase C page data).",
+    "troubleshooting": "T2 expiry indicates mid-call carrier loss, severe VoIP packet loss or a stalled sender failing to transmit post-page signals."
+  },
+  {
+    "code": "T3",
+    "name": "Local Operator Intervention Timeout",
+    "phase": "B/D",
+    "durationSeconds": "10 +/- 5 s",
+    "standard": "ITU-T T.30",
+    "summary": "Time allowed for manual local operator intervention after a procedure interrupt (PIN/PIP) or local machine alert.",
+    "troubleshooting": "Check the physical fax machine console for paper jams, empty trays or pending manual prompts."
+  },
+  {
+    "code": "T4",
+    "name": "Command Repeat Interval",
+    "phase": "B/D",
+    "durationSeconds": "3.0 +/- 0.45 s",
+    "standard": "ITU-T T.30",
+    "summary": "Wait interval before a station retransmits an unacknowledged HDLC command (up to 3 total attempts before disconnecting with DCN).",
+    "troubleshooting": "Three consecutive T4 timeouts indicate high jitter, echo suppression clipping V.21 frames or asymmetric NAT/firewall dropping RTP/UDPTL packets."
+  },
+  {
+    "code": "T5",
+    "name": "ECM Receive Not Ready Timeout",
+    "phase": "D",
+    "durationSeconds": "60 +/- 5 s",
+    "standard": "ITU-T T.30 Annex A (ECM)",
+    "summary": "Maximum time the sender polls with RR while the receiving fax station continues replying with RNR (Receive Not Ready).",
+    "troubleshooting": "T5 expiry almost always means the receiving fax machine ran out of paper, filled its page memory buffer or stalled while printing."
+  }
+]
