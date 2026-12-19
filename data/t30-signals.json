@@ -1,0 +1,227 @@
+[
+  {
+    "code": "CNG",
+    "name": "Calling Tone",
+    "phase": "A",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30",
+    "summary": "1100 Hz intermittent tone (0.5 s on, 3.0 s off) announcing an incoming fax call.",
+    "troubleshooting": "If a remote fax machine never answers with CED, verify the dialed number is an active fax line and confirm VoIP codecs are not distorting 1100 Hz tones."
+  },
+  {
+    "code": "CED",
+    "name": "Called Station Identification",
+    "phase": "A",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "2100 Hz answer tone transmitted by the receiving fax station to disable network echo suppressors and begin T.30 negotiation.",
+    "troubleshooting": "Absence of CED typically means a voice line, voicemail greeting or IVR answered instead of a fax device."
+  },
+  {
+    "code": "NSF",
+    "name": "Non-Standard Facilities",
+    "phase": "B",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Optional vendor-specific frame advertising proprietary manufacturer features.",
+    "troubleshooting": "Safe to ignore in standard interoperability; disable proprietary vendor modes if two different machine brands fail to negotiate."
+  },
+  {
+    "code": "CSI",
+    "name": "Called Subscriber Identification",
+    "phase": "B",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Up to 20-character station identifier (usually the receiver's fax number) sent before DIS.",
+    "troubleshooting": "Compare CSI against the intended destination to catch misdialed numbers or unexpected call forwarding."
+  },
+  {
+    "code": "DIS",
+    "name": "Digital Identification Signal",
+    "phase": "B",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Advertises the receiver's supported bit rates, resolutions, compression (MH/MR/MMR), page width and ECM capability.",
+    "troubleshooting": "If repeated DIS frames arrive without a DCS response, check for one-way audio, SIP ALG corruption or packet loss on the uplink."
+  },
+  {
+    "code": "TSI",
+    "name": "Transmitting Subscriber Identification",
+    "phase": "B",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30",
+    "summary": "Up to 20-character station identifier configured on the sending fax station.",
+    "troubleshooting": "Some automated loopback test lines read TSI or Caller ID to return confirmation sheets; configure a valid 10-digit number."
+  },
+  {
+    "code": "DCS",
+    "name": "Digital Command Signal",
+    "phase": "B",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30",
+    "summary": "Selects the concrete modulation, speed, resolution, compression and ECM mode the sender will use for the call.",
+    "troubleshooting": "Ensure selected parameters are a valid subset of the receiver's DIS flags."
+  },
+  {
+    "code": "TCF",
+    "name": "Training Check Field",
+    "phase": "B",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30",
+    "summary": "1.5 seconds of zeros sent at the proposed high-speed modulation to test whether the telephone line supports that bit rate.",
+    "troubleshooting": "Repeated TCF failures indicate line noise, jitter or packet loss; step down maximum baud rate to 9600 bps and enable T.38 if on VoIP."
+  },
+  {
+    "code": "CFR",
+    "name": "Confirmation to Receive",
+    "phase": "B",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Confirms that TCF passed cleanly and the receiver is ready to accept Phase C page image data.",
+    "troubleshooting": "Healthy milestone; failures after CFR happen during page data transfer rather than initial handshake."
+  },
+  {
+    "code": "FTT",
+    "name": "Failure to Train",
+    "phase": "B",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Rejects the TCF training burst because bit errors exceeded threshold; instructs the sender to fall back to a lower speed.",
+    "troubleshooting": "Lower max transmit speed to 14400 or 9600 bps, turn off voice-compression codecs (use G.711u/a or T.38) and check for SIP jitter."
+  },
+  {
+    "code": "MPS",
+    "name": "Multipage Signal",
+    "phase": "D",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30",
+    "summary": "Marks the end of a page when another page follows using the same DCS transmission settings.",
+    "troubleshooting": "If no MCF returns after MPS, the call may have dropped mid-page or the receiver ran out of paper or memory."
+  },
+  {
+    "code": "EOM",
+    "name": "End of Message",
+    "phase": "D",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30",
+    "summary": "Marks the end of a page and signals that the next page requires returning to Phase B to renegotiate parameters (such as resolution).",
+    "troubleshooting": "Check that the receiver properly transmits a fresh DIS after sending MCF."
+  },
+  {
+    "code": "EOP",
+    "name": "End of Procedure",
+    "phase": "D",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30",
+    "summary": "Marks the end of the final page of the fax transmission.",
+    "troubleshooting": "A fax is only confirmed delivered once the receiver replies to EOP with MCF."
+  },
+  {
+    "code": "MCF",
+    "name": "Message Confirmation",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Positive acknowledgment confirming the preceding page was received cleanly.",
+    "troubleshooting": "Authoritative confirmation of page delivery in ITU-T T.30."
+  },
+  {
+    "code": "RTP",
+    "name": "Retrain Positive",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Accepts the current page but requests fresh line retraining (Phase B) before sending the next page.",
+    "troubleshooting": "Indicates borderline line quality; consider lowering baud rate for multi-page jobs."
+  },
+  {
+    "code": "RTN",
+    "name": "Retrain Negative",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Rejects the preceding non-ECM page due to excessive scan-line corruption and requests retraining.",
+    "troubleshooting": "Enable Error Correction Mode (ECM) and reduce speed to 9600 bps to avoid corrupted pages."
+  },
+  {
+    "code": "PPR",
+    "name": "Partial Page Request",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30 Annex A (ECM)",
+    "summary": "ECM bitmap listing specific corrupted frames (256-byte default ECM frames; 64-byte optional) that the sender must retransmit.",
+    "troubleshooting": "Occasional PPRs are normal on VoIP lines; excessive PPR loops indicate packet loss, high jitter or a mismatched T.38 redundancy setting."
+  },
+  {
+    "code": "CTC",
+    "name": "Continue to Correct",
+    "phase": "D",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30 Annex A (ECM)",
+    "summary": "Sent after four PPR responses to request stepping down modem speed while continuing ECM frame recovery.",
+    "troubleshooting": "Receiver should respond with CTR; frequent CTC frames point to unstable VoIP routing."
+  },
+  {
+    "code": "CTR",
+    "name": "Response for Continue to Correct",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30 Annex A (ECM)",
+    "summary": "Accepts a sender's CTC speed-down request during ECM recovery.",
+    "troubleshooting": "Normal ECM fallback acknowledgment."
+  },
+  {
+    "code": "RNR",
+    "name": "Receive Not Ready",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30 Annex A (ECM)",
+    "summary": "Flow-control signal indicating the receiver is still printing or buffering the previous ECM block.",
+    "troubleshooting": "Sender polls with RR until the receiver replies with MCF; prolonged RNR usually means a jammed printer or full memory buffer."
+  },
+  {
+    "code": "RR",
+    "name": "Receive Ready",
+    "phase": "D",
+    "direction": "sender_to_receiver",
+    "standard": "ITU-T T.30 Annex A (ECM)",
+    "summary": "Flow-control poll sent after RNR asking whether the receiver is ready to confirm the page.",
+    "troubleshooting": "If T5 timer expires during RR/RNR polling, the receiving machine likely ran out of paper or memory."
+  },
+  {
+    "code": "CRP",
+    "name": "Command Repeat",
+    "phase": "B/D",
+    "direction": "bidirectional",
+    "standard": "ITU-T T.30",
+    "summary": "Indicates the previous HDLC control frame failed CRC check and must be resent.",
+    "troubleshooting": "Frequent CRP frames point to audio clipping, packet loss or echo cancellation interfering with V.21 signaling."
+  },
+  {
+    "code": "PIN",
+    "name": "Procedure Interrupt Negative",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Rejects the page and requests operator voice intervention.",
+    "troubleshooting": "Verify the remote fax machine is not out of paper, jammed or awaiting manual attention."
+  },
+  {
+    "code": "PIP",
+    "name": "Procedure Interrupt Positive",
+    "phase": "D",
+    "direction": "receiver_to_sender",
+    "standard": "ITU-T T.30",
+    "summary": "Accepts the page while requesting operator voice intervention before continuing.",
+    "troubleshooting": "Rare on modern automated fax servers; generally safe to treat the page as received."
+  },
+  {
+    "code": "DCN",
+    "name": "Disconnect",
+    "phase": "E",
+    "direction": "bidirectional",
+    "standard": "ITU-T T.30",
+    "summary": "Clean call teardown command terminating the T.30 session.",
+    "troubleshooting": "Normal after EOP + MCF. An unexpected DCN mid-session means the remote side aborted due to timeout, incompatible settings or out-of-paper state."
+  }
+]

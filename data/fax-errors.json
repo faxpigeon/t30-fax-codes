@@ -1,0 +1,182 @@
+[
+  {
+    "code": "SIP_403",
+    "protocol": "SIP",
+    "numericCode": 403,
+    "category": "call_setup",
+    "title": "Forbidden",
+    "retryable": false,
+    "summary": "The carrier or remote gateway refused the call (often Caller ID verification, STIR/SHAKEN policy or trunk permissions).",
+    "fix": "Verify your outbound Caller ID is owned and authorized on your SIP trunk and check destination dialing permissions."
+  },
+  {
+    "code": "SIP_404",
+    "protocol": "SIP",
+    "numericCode": 404,
+    "category": "call_setup",
+    "title": "Not Found",
+    "retryable": false,
+    "summary": "The dialed fax number does not exist or is disconnected.",
+    "fix": "Confirm the 10-digit area code and number with the recipient before retrying."
+  },
+  {
+    "code": "SIP_408",
+    "protocol": "SIP",
+    "numericCode": 408,
+    "category": "call_setup",
+    "title": "Request Timeout",
+    "retryable": true,
+    "summary": "No answer or no SIP response arrived before the ring timeout expired.",
+    "fix": "Retry later; verify the remote fax machine is powered on and set to auto-answer."
+  },
+  {
+    "code": "SIP_480",
+    "protocol": "SIP",
+    "numericCode": 480,
+    "category": "call_setup",
+    "title": "Temporarily Unavailable",
+    "retryable": true,
+    "summary": "The remote fax line or carrier route is temporarily unreachable.",
+    "fix": "Retry after a short wait; if persistent, ask the recipient to check their phone line or fax-to-email gateway."
+  },
+  {
+    "code": "SIP_484",
+    "protocol": "SIP",
+    "numericCode": 484,
+    "category": "call_setup",
+    "title": "Address Incomplete",
+    "retryable": false,
+    "summary": "The dialed number was missing digits or an outbound dialing prefix.",
+    "fix": "Check whether the office PBX requires a leading 1 or outside-line prefix (such as 9) and dial the full 10-digit number."
+  },
+  {
+    "code": "SIP_486",
+    "protocol": "SIP",
+    "numericCode": 486,
+    "category": "call_setup",
+    "title": "Busy Here",
+    "retryable": true,
+    "summary": "The recipient's fax line is already handling another call.",
+    "fix": "Wait a few minutes and retry; high-volume hospital and payer fax lines frequently return 486 during peak business hours."
+  },
+  {
+    "code": "SIP_488",
+    "protocol": "SIP",
+    "numericCode": 488,
+    "category": "media_negotiation",
+    "title": "Not Acceptable Here (T.38 Re-INVITE Refused)",
+    "retryable": true,
+    "summary": "A SIP peer rejected the SDP media offer, most commonly when switching from G.711 audio to T.38 fax relay.",
+    "fix": "Confirm T.38 support across ATA, PBX and carrier trunk, disable SIP ALG on the router or fall back to G.711u/a passthrough at 9600 bps."
+  },
+  {
+    "code": "SIP_500",
+    "protocol": "SIP",
+    "numericCode": 500,
+    "category": "network",
+    "title": "Server Internal Error",
+    "retryable": true,
+    "summary": "An upstream SIP gateway or media proxy encountered a transient server fault.",
+    "fix": "Retry the fax; if 500 occurs immediately on T.38 re-INVITE, test with G.711 passthrough."
+  },
+  {
+    "code": "SIP_503",
+    "protocol": "SIP",
+    "numericCode": 503,
+    "category": "network",
+    "title": "Service Unavailable",
+    "retryable": true,
+    "summary": "Carrier trunk capacity or upstream routing is temporarily congested.",
+    "fix": "Retry after a brief pause; check trunk channel limits if multiple faxes fail at once."
+  },
+  {
+    "code": "SIP_600",
+    "protocol": "SIP",
+    "numericCode": 600,
+    "category": "call_setup",
+    "title": "Busy Everywhere",
+    "retryable": true,
+    "summary": "All lines in the recipient's hunt group are currently occupied.",
+    "fix": "Retry after several minutes."
+  },
+  {
+    "code": "SIP_603",
+    "protocol": "SIP",
+    "numericCode": 603,
+    "category": "call_setup",
+    "title": "Decline",
+    "retryable": false,
+    "summary": "The destination actively rejected the call (often anonymous-caller blocking or spam filtering).",
+    "fix": "Ensure outbound Caller ID is not blocked and verify the destination accepts toll-free or VoIP calls."
+  },
+  {
+    "code": "T30_NO_FAX_ANSWER",
+    "protocol": "T.30",
+    "numericCode": null,
+    "category": "handshake",
+    "title": "No Fax Machine Detected (T1 Timeout)",
+    "retryable": false,
+    "summary": "The call connected, but no CED answer tone or DIS frame arrived within the T1 window (35 seconds).",
+    "fix": "Dial the number from a regular phone to confirm you hear a fax tone rather than a human voice, voicemail or automated phone tree."
+  },
+  {
+    "code": "T30_TRAINING_FAILED",
+    "protocol": "T.30",
+    "numericCode": null,
+    "category": "handshake",
+    "title": "Line Training Failed (Repeated FTT)",
+    "retryable": true,
+    "summary": "The receiving fax station rejected TCF training even after stepping down modulation speeds.",
+    "fix": "Lower maximum baud rate to 9600 bps, disable voice compression codecs (G.729/Opus), turn off silence suppression and prefer T.38 over VoIP."
+  },
+  {
+    "code": "T30_NO_PAGE_CONFIRMATION",
+    "protocol": "T.30",
+    "numericCode": null,
+    "category": "page_transfer",
+    "title": "No Response After End of Page (MPS/EOP Timeout)",
+    "retryable": true,
+    "summary": "Page image data finished sending, but no MCF, RTN or PPR response returned within the T2/T4 timeout.",
+    "fix": "Check whether the call dropped mid-transmission or the remote machine stalled while printing; retry with ECM enabled."
+  },
+  {
+    "code": "T30_UNEXPECTED_DCN",
+    "protocol": "T.30",
+    "numericCode": null,
+    "category": "protocol",
+    "title": "Unexpected Disconnect (DCN)",
+    "retryable": true,
+    "summary": "The remote fax station sent DCN before completing the document.",
+    "fix": "Often caused by remote paper-out, memory-full, page-count caps or incompatible fine/superfine resolution; retry at standard or fine resolution."
+  },
+  {
+    "code": "T30_ECM_EXHAUSTED",
+    "protocol": "T.30",
+    "numericCode": null,
+    "category": "page_transfer",
+    "title": "Excessive ECM Frame Retries (PPR Loop)",
+    "retryable": true,
+    "summary": "Too many ECM frames (256-byte default ECM frames) required retransmission due to packet loss or line noise.",
+    "fix": "Inspect WAN jitter and packet loss, disable router SIP ALG, set ATA jitter buffer to fixed/minimal for G.711 or switch to T.38 with redundancy."
+  },
+  {
+    "code": "T30_INCOMPATIBLE_CAPABILITIES",
+    "protocol": "T.30",
+    "numericCode": null,
+    "category": "handshake",
+    "title": "Incompatible Fax Capabilities",
+    "retryable": false,
+    "summary": "Sender and receiver could not agree on a common resolution, page width or compression format from DIS.",
+    "fix": "Send standard Letter-width monochrome (1-bit) pages using standard (204x98 dpi) or fine (204x196 dpi) resolution."
+  },
+  {
+    "code": "T30_CARRIER_LOST",
+    "protocol": "T.30",
+    "numericCode": null,
+    "category": "network",
+    "title": "Carrier Lost Mid-Transmission",
+    "retryable": true,
+    "summary": "The audio or T.38 media stream dropped before the final EOP/MCF exchange.",
+    "fix": "Check call-waiting beeps on analog lines, VoIP NAT keepalives and carrier call-duration timers on long multi-page faxes."
+  }
+]

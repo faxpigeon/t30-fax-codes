@@ -1,0 +1,61 @@
+{
+  "name": "@faxpigeon/t30-codes",
+  "version": "1.0.0",
+  "description": "Zero-dependency ITU-T T.30 fax signal, SIP response and fax transmission diagnostic lookup library and dataset.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./js/index.cjs",
+  "module": "./js/index.mjs",
+  "types": "./js/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./js/index.d.ts",
+        "default": "./js/index.mjs"
+      },
+      "require": {
+        "types": "./js/index.d.cts",
+        "default": "./js/index.cjs"
+      }
+    },
+    "./data/signals": "./data/t30-signals.json",
+    "./data/errors": "./data/fax-errors.json",
+    "./data/modulations": "./data/fax-modulations.json"
+  },
+  "files": [
+    "data/",
+    "js/index.mjs",
+    "js/index.cjs",
+    "js/index.d.ts",
+    "js/index.d.cts",
+    "README.md",
+    "LICENSE",
+    "CITATION.cff"
+  ],
+  "scripts": {
+    "test": "node --test js/test.mjs"
+  },
+  "keywords": [
+    "fax",
+    "t30",
+    "t38",
+    "sip",
+    "voip",
+    "telephony",
+    "itu-t",
+    "diagnostics",
+    "hipaa"
+  ],
+  "author": "Fax Pigeon LLC <support@faxpigeon.com> (https://faxpigeon.com)",
+  "homepage": "https://github.com/faxpigeon/t30-fax-codes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/faxpigeon/t30-fax-codes.git"
+  },
+  "bugs": {
+    "url": "https://github.com/faxpigeon/t30-fax-codes/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

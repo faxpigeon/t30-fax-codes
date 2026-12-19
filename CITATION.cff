@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "t30-fax-codes: Public ITU-T T.30, SIP and Fax Diagnostic Reference"
+message: "If you reference these fax protocol tables or libraries, please cite this repository."
+type: software
+authors:
+  - name: "Fax Pigeon LLC"
+    city: "Chicago"
+    region: "IL"
+    country: "US"
+    website: "https://faxpigeon.com"
+repository-code: "https://github.com/faxpigeon/t30-fax-codes"
+url: "https://github.com/faxpigeon/t30-fax-codes"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-19"
+keywords:
+  - fax
+  - t30
+  - t38
+  - sip
+  - voip
+  - telephony
+  - hipaa-fax

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "t30-fax-codes"
+version = "1.0.0"
+description = "Zero-dependency ITU-T T.30 fax signal, SIP response and fax transmission diagnostic lookup library and dataset."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Fax Pigeon LLC", email = "support@faxpigeon.com" }]
+keywords = ["fax", "t30", "t38", "sip", "voip", "telephony", "diagnostics"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Intended Audience :: Telecommunications Industry",
+  "Programming Language :: Python :: 3",
+  "Topic :: Communications :: Telephony",
+]
+
+[project.urls]
+Homepage = "https://github.com/faxpigeon/t30-fax-codes"
+Repository = "https://github.com/faxpigeon/t30-fax-codes"
+Issues = "https://github.com/faxpigeon/t30-fax-codes/issues"
+"Free Fax Test Line" = "https://faxpigeon.com/fax-test"
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["t30_fax_codes*"]
+exclude = ["tests*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+t30_fax_codes = ["py.typed", "data/*.json"]

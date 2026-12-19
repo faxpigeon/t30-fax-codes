@@ -1,0 +1,32 @@
+[
+  {
+    "standard": "V.21",
+    "role": "control_signaling",
+    "bitRatesBps": [300],
+    "notes": "Channel 2 FSK signaling used for standard Group 3 T.30 Phase B, D and E handshake frames (DIS, DCS, MCF, PPR, DCN)."
+  },
+  {
+    "standard": "V.27ter",
+    "role": "page_image",
+    "bitRatesBps": [2400, 4800],
+    "notes": "Lowest-speed Group 3 fallback modulation; highly resilient on noisy analog lines."
+  },
+  {
+    "standard": "V.29",
+    "role": "page_image",
+    "bitRatesBps": [7200, 9600],
+    "notes": "Widely recommended maximum rate (9600 bps) for legacy VoIP G.711 passthrough and ATAs on variable networks."
+  },
+  {
+    "standard": "V.17",
+    "role": "page_image",
+    "bitRatesBps": [7200, 9600, 12000, 14400],
+    "notes": "Standard Group 3 high-speed modulation (up to 14,400 bps); works reliably over T.38 and clean PSTN trunks."
+  },
+  {
+    "standard": "V.34",
+    "role": "page_image_and_control",
+    "bitRatesBps": [2400, 4800, 7200, 9600, 12000, 14400, 16800, 19200, 21600, 24000, 26400, 28800, 31200, 33600],
+    "notes": "Super G3 modulation (up to 33,600 bps) with mandatory ECM; sensitive to VoIP jitter unless native T.38 V.34 is supported end-to-end."
+  }
+]
